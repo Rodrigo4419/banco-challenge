@@ -1,0 +1,99 @@
+<div class="page">
+  <div class="card">
+
+    <!-- Header illustration -->
+    <div class="illustration">
+      <span class="illustration-emoji">🙋‍♀️🙋‍♂️</span>
+    </div>
+
+    <h1 class="title">
+      ¡Te damos la bienvenida a<br />
+      <span class="brand">Banco Azteca!</span>
+    </h1>
+    <p class="subtitle">
+      Usa tu préstamo como dinero en efectivo<br />o compra en donde quieras.
+    </p>
+
+    <!-- Voice input section -->
+    <div class="form-group">
+      <label class="field-label">¿Cómo prefieres que te llamemos?</label>
+
+      <div class="input-row">
+        <!-- Disabled input - fills in real-time via voice -->
+        <input
+          class="name-input"
+          type="text"
+          [value]="name"
+          placeholder="Escribe tu nombre"
+          disabled
+        />
+
+        <!-- Microphone button -->
+        <button
+          class="mic-btn"
+          [class.listening]="isListening"
+          [disabled]="!isMicSupported"
+          (click)="toggleListening()"
+          [title]="isListening ? 'Detener reconocimiento' : 'Iniciar reconocimiento de voz'"
+        >
+          @if (isListening) {
+            <span class="mic-icon">⏹</span>
+          } @else {
+            <span class="mic-icon">🎤</span>
+          }
+        </button>
+      </div>
+
+      <div class="input-footer">
+        @if (isListening) {
+          <span class="listening-badge">● Escuchando...</span>
+        } @else {
+          <span></span>
+        }
+        <span class="char-count" [class.at-limit]="characterCount >= 15">
+          {{ characterCount }}/15 caracteres
+        </span>
+      </div>
+    </div>
+
+    <!-- Error message -->
+    @if (errorMessage) {
+      <p class="error-msg">⚠ {{ errorMessage }}</p>
+    }
+
+    <!-- Submit button -->
+    <button
+      class="submit-btn"
+      (click)="onSubmit()"
+      [disabled]="isLoading || !name.trim()"
+    >
+      @if (isLoading) {
+        <span>Encriptando...</span>
+      } @else {
+        <span>Comenzar</span>
+      }
+    </button>
+
+    <!-- Encrypted result -->
+    @if (encryptedResult) {
+      <div class="result-card">
+        <p class="result-label">✅ Nombre encriptado (RSA/PKCS1):</p>
+        <p class="result-value">{{ encryptedResult }}</p>
+
+        @if (!showPrivateKey) {
+          <button class="secondary-btn" (click)="loadPrivateKey()">
+            Ver llave privada para desencriptar
+          </button>
+        }
+
+        @if (showPrivateKey && privateKey) {
+          <div class="key-block">
+            <p class="result-label">🔑 Llave privada:</p>
+            <pre class="key-text">{{ privateKey }}</pre>
+          </div>
+        }
+      </div>
+    }
+
+  </div>
+</div>
