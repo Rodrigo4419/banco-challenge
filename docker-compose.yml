@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: banco-azteca-backend
+    ports:
+      - '3000:3000'
+    volumes:
+      # Persist generated RSA keys so they survive container restarts
+      - ./backend/keys:/app/keys
+    environment:
+      - PORT=3000
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:3000/health']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build: ./frontend
+    container_name: banco-azteca-frontend
+    ports:
+      - '4000:4000'
+    environment:
+      - PORT=4000
+    depends_on:
+      backend:
+        condition: service_healthy
